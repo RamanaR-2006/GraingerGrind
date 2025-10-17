@@ -13,7 +13,7 @@ function App() {
     if (username === "admin" && password === "password") {
       setMessage("✅ Login successful!");
     } else {
-      setMessage("❌ Invalid username or password.");
+      setMessage("❌ Invalid username or password. Try Again!");
     }
   };
 
