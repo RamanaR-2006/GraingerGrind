@@ -5,6 +5,20 @@ import Signup from "./pages/Signup";
 import "./App.css";
 
 function App() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (username === "admin" && password === "password") {
+      setMessage("✅ Login successful!");
+    } else {
+      setMessage("❌ Invalid username or password. Try Again!");
+    }
+  };
+
   return (
     <Router>
       <Routes>
