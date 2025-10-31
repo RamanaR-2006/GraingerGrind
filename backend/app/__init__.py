@@ -1,29 +1,57 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from flask_login import LoginManager
+import secrets
 
 db = SQLAlchemy()
+login_manager = LoginManager()
 
-'''
-Code to initialize the Flask application and set up the database.
-Used chatgpt to help with this code.
-'''
+
 def create_app():
     app = Flask(__name__)
+
+    # Configuration
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///graingergrind.db"
+    app.config["SECRET_KEY"] = secrets.token_hex(16)  # For session management
+    app.config["SESSION_COOKIE_SECURE"] = False  # Set to True in production with HTTPS
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    # OAuth2 configuration (placeholder for UIUC SSO)
+    app.config["OAUTH2_PROVIDERS"] = {
+        "uiuc": {
+            "client_id": "YOUR_UIUC_CLIENT_ID",  # Replace with actual client ID
+            "client_secret": "YOUR_UIUC_CLIENT_SECRET",  # Replace with actual secret
+            "authorize_url": "https://shibboleth.illinois.edu/idp/profile/oauth2/authorize",
+            "token_url": "https://shibboleth.illinois.edu/idp/profile/oauth2/token",
+            "userinfo_url": "https://shibboleth.illinois.edu/idp/profile/oauth2/userinfo",
+        }
+    }
+
+    # Initialize extensions
     db.init_app(app)
-    
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login'
+
     # Enable CORS for frontend communication
-    CORS(app)
+    CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
+
+    # User loader for flask-login
+    @login_manager.user_loader
+    def load_user(user_id):
+        from app.models import User
+        return User.query.get(int(user_id))
 
     with app.app_context():
         # Import models to ensure they're registered
         from app import models
         db.create_all()
-        
+
         # Register blueprints
-        from app.routes import auth_bp
+        from app.routes import auth_bp, courses_bp
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
+        app.register_blueprint(courses_bp, url_prefix='/api/courses')
 
     @app.route("/health")
     def health():

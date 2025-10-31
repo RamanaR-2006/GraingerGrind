@@ -1,5 +1,6 @@
+// Assisted with claude code
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../logo.png";
 
 function Login() {
@@ -7,6 +8,7 @@ function Login() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -18,6 +20,7 @@ function Login() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 
@@ -26,6 +29,8 @@ function Login() {
       if (response.ok) {
         setMessage("✅ " + data.message);
         setIsError(false);
+        // Redirect to dashboard after successful login
+        setTimeout(() => navigate("/dashboard"), 1000);
       } else {
         setMessage("❌ " + data.error);
         setIsError(true);
