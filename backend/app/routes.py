@@ -1,14 +1,15 @@
 # Assisted with claude code
 from flask import Blueprint, request, jsonify, session
 from flask_login import login_user, logout_user, login_required, current_user
-from app import db
-from app.models import User, Course
+from flask_socketio import emit, join_room
+from app import db, socketio
+from app.models import User, Course, Message
 import re
 
 auth_bp = Blueprint('auth', __name__)
 courses_bp = Blueprint('courses', __name__)
+chat_bp = Blueprint('chat', __name__)
 
-# ===== Authentication Routes =====
 
 @auth_bp.route('/register', methods=['POST'])
 def register():
@@ -109,8 +110,6 @@ def get_current_user():
         }
     }), 200
 
-
-# ===== Course Routes =====
 
 @courses_bp.route('/', methods=['GET'])
 def get_all_courses():
@@ -226,4 +225,54 @@ def get_classmates(course_id):
         },
         'classmates': classmates
     }), 200
+
+
+@chat_bp.route('/messages/<int:course_id>', methods=['GET'])
+@login_required
+def get_messages(course_id):
+    """Get chat messages for a specific course."""
+    course = Course.query.get(course_id)
+    if not course:
+        return jsonify({'error': 'Course not found'}), 404
+
+    if course not in current_user.courses:
+        return jsonify({'error': 'You must be enrolled in this course'}), 403
+
+    messages = Message.query.filter_by(course_id=course_id).order_by(Message.created_at).all()
+
+    return jsonify({
+        'messages': [msg.to_dict() for msg in messages]
+    }), 200
+
+@socketio.on('join')
+def handle_join(data):
+    """Join a course chat room."""
+    course_id = data.get('course_id')
+    if course_id:
+        join_room(f'course_{course_id}')
+        emit('joined', {'course_id': course_id})
+
+
+@socketio.on('send_message')
+def handle_send_message(data):
+    """Handle incoming chat messages."""
+    course_id = data.get('course_id')
+    content = data.get('content')
+    user_id = data.get('user_id')
+
+    if not all([course_id, content, user_id]):
+        return
+
+    # Save message to database
+    message = Message(
+        user_id=user_id,
+        course_id=course_id,
+        content=content
+    )
+
+    db.session.add(message)
+    db.session.commit()
+
+    # Broadcast to room
+    emit('new_message', message.to_dict(), room=f'course_{course_id}')
 

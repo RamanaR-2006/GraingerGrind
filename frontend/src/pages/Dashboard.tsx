@@ -1,4 +1,3 @@
-// Assisted with claude code
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -131,12 +130,20 @@ function Dashboard() {
                     <h3 className="text-lg font-semibold text-indigo-400">{course.code}</h3>
                     <p className="text-sm text-gray-300">{course.name}</p>
                   </div>
-                  <button
-                    onClick={() => viewClassmates(course.id)}
-                    className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm"
-                  >
-                    View Classmates
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => navigate(`/chat/${course.id}`)}
+                      className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition text-sm"
+                    >
+                      Chat
+                    </button>
+                    <button
+                      onClick={() => viewClassmates(course.id)}
+                      className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm"
+                    >
+                      View Classmates
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
