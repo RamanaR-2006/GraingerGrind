@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../logo.png";
 
 function Signup() {
@@ -8,6 +8,7 @@ function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const navigate = useNavigate();
 
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,14 +23,14 @@ function Signup() {
 
     // Validate password match
     if (password !== confirmPassword) {
-      setMessage("❌ Passwords do not match");
+      setMessage("Passwords do not match");
       setIsError(true);
       return;
     }
 
     // Validate password length
     if (password.length < 6) {
-      setMessage("❌ Password must be at least 6 characters long");
+      setMessage(" Password must be at least 6 characters long");
       setIsError(true);
       return;
     }
@@ -40,6 +41,7 @@ function Signup() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 
@@ -48,10 +50,8 @@ function Signup() {
       if (response.ok) {
         setMessage("✅ " + data.message);
         setIsError(false);
-        // Clear form after successful registration
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
+        // Redirect to dashboard after successful registration (auto-logged in)
+        setTimeout(() => navigate("/dashboard"), 1000);
       } else {
         setMessage("❌ " + data.error);
         setIsError(true);
