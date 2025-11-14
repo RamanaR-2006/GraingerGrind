@@ -23,8 +23,9 @@ function Dashboard() {
   }, []);
 
   const fetchUserData = async () => {
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:5000";
     try {
-      const response = await fetch("http://localhost:5001/api/auth/me", {
+      const response = await fetch(`${backendUrl}/api/auth/me`, {
         credentials: "include",
       });
 
@@ -45,7 +46,7 @@ function Dashboard() {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/auth/logout", {
+      const response = await fetch("http://localhost:5000/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });
@@ -61,7 +62,7 @@ function Dashboard() {
   const viewClassmates = async (courseId: number) => {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/courses/classmates/${courseId}`,
+        `http://localhost:5000/api/courses/classmates/${courseId}`,
         {
           credentials: "include",
         }
