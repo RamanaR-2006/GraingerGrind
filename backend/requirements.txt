@@ -9,3 +9,21 @@ pytest==8.3.3
 pytest-flask==1.3.0
 flask-socketio==5.3.6
 python-socketio==5.11.0
+
+# install Flask-Login into your environment
+
+python -m pip install Flask-Login
+
+
+
+# add to requirements.txt if not already present
+
+if [ -f requirements.txt ]; then
+
+  grep -qxF 'Flask-Login' requirements.txt || echo 'Flask-Login' >> requirements.txt
+
+else
+
+  echo 'Flask-Login' > requirements.txt
+
+fi

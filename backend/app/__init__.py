@@ -19,6 +19,7 @@ def create_app():
     app.config["SESSION_COOKIE_SECURE"] = False  # Set to True in production with HTTPS
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SAMESITE"] = "None"
 
     # OAuth2 configuration (placeholder for UIUC SSO)
     app.config["OAUTH2_PROVIDERS"] = {
@@ -36,6 +37,14 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
     socketio.init_app(app, cors_allowed_origins="http://localhost:3000")
+
+    from flask import jsonify
+
+    # Add this after defining 'login_manager'
+    @login_manager.unauthorized_handler
+    def unauthorized_callback():
+        # Correct indentation here:
+        return jsonify({'error': 'Unauthorized', 'message': 'Authentication required'}), 401
 
     # Enable CORS for frontend communication
     CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
