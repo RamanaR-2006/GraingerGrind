@@ -48,3 +48,29 @@ user_courses = db.Table('user_courses',
     db.Column('enrolled_at', db.DateTime, default=datetime.utcnow)
 )
 
+
+class Message(db.Model):
+    """Message model for storing chat messages."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    course_id = db.Column(db.Integer, db.ForeignKey('course.id'), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='messages')
+    course = db.relationship('Course', backref='messages')
+
+    def to_dict(self):
+        """Convert message to dictionary for JSON serialization."""
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'user_email': self.user.email,
+            'course_id': self.course_id,
+            'content': self.content,
+            'created_at': self.created_at.isoformat()
+        }
+
+    def __repr__(self):
+        return f'<Message {self.id} by User {self.user_id}>'
+

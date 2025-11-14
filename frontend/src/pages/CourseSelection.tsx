@@ -1,4 +1,4 @@
-// Assisted with claude code
+// Assisted with claude
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 

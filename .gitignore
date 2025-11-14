@@ -1,0 +1,13 @@
+# Node.js frontend
+frontend/node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Python backend
+backend/env/
+backend/__pycache__/
+*.pyc
+
+# OS / editor files
+.DS_Store
+*.swp

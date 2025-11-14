@@ -15,7 +15,9 @@ function Login() {
     setMessage("");
 
     try {
-      const response = await fetch("http://localhost:5001/api/auth/login", {
+      console.log("Wat");
+      const backendurl = process.env.REACT_APP_BACKEND_URL
+      const response = await fetch(`${backendurl}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

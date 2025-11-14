@@ -1,4 +1,3 @@
-// Assisted with claude code
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -24,8 +23,9 @@ function Dashboard() {
   }, []);
 
   const fetchUserData = async () => {
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:5000";
     try {
-      const response = await fetch("http://localhost:5001/api/auth/me", {
+      const response = await fetch(`${backendUrl}/api/auth/me`, {
         credentials: "include",
       });
 
@@ -46,7 +46,7 @@ function Dashboard() {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/auth/logout", {
+      const response = await fetch("http://localhost:5000/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });
@@ -62,7 +62,7 @@ function Dashboard() {
   const viewClassmates = async (courseId: number) => {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/courses/classmates/${courseId}`,
+        `http://localhost:5000/api/courses/classmates/${courseId}`,
         {
           credentials: "include",
         }
@@ -131,12 +131,20 @@ function Dashboard() {
                     <h3 className="text-lg font-semibold text-indigo-400">{course.code}</h3>
                     <p className="text-sm text-gray-300">{course.name}</p>
                   </div>
-                  <button
-                    onClick={() => viewClassmates(course.id)}
-                    className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm"
-                  >
-                    View Classmates
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => navigate(`/chat/${course.id}`)}
+                      className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition text-sm"
+                    >
+                      Chat
+                    </button>
+                    <button
+                      onClick={() => viewClassmates(course.id)}
+                      className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm"
+                    >
+                      View Classmates
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
