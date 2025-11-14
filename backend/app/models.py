@@ -10,6 +10,11 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    #week_5-added
+    verification_code = db.Column(db.String(6), nullable=True)
+    verification_expires = db.Column(db.DateTime, nullable=True)
+    temp_token = db.Column(db.String(64), nullable=True)
+    auth_token_hash = db.Column(db.String(64), nullable=True)
 
     # Relationship with courses (many-to-many)
     courses = db.relationship('Course', secondary='user_courses', back_populates='students')
