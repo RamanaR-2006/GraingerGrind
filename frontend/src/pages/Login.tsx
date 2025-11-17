@@ -29,10 +29,14 @@ function Login() {
       const data = await response.json();
 
       if (response.ok) {
+        if (data.requires_verification) {
+        // Redirect to Verification page and pass temp_token
+        navigate("/verify", { state: { tempToken: data.temp_token } });
+        } else {
         setMessage("✅ " + data.message);
         setIsError(false);
-        // Redirect to dashboard after successful login
         setTimeout(() => navigate("/dashboard"), 1000);
+        }
       } else {
         setMessage("❌ " + data.error);
         setIsError(true);

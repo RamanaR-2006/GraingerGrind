@@ -5,6 +5,30 @@ from flask_socketio import emit, join_room
 from app import db, socketio
 from app.models import User, Course, Message
 import re
+from datetime import datetime, timedelta
+import hashlib, secrets, random
+
+from flask_mail import Message
+from app import mail
+
+import os
+import smtplib
+from email.message import EmailMessage
+
+def send_email(to_email, subject, body):
+    try:
+        msg = Message(
+            subject=subject,
+            recipients=[to_email],
+            body=body
+        )
+        mail.send(msg)
+        print(f"[INFO] Email sent to {to_email}")
+        return True
+    except Exception as e:
+        print("Failed to send email:", e)
+        return False
+
 
 auth_bp = Blueprint('auth', __name__)
 courses_bp = Blueprint('courses', __name__)
@@ -66,6 +90,49 @@ def register():
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
+
+    """Login — step 1: validate credentials, generate temp token + code and email it."""
+    data = request.get_json()
+    if not data or 'email' not in data or 'password' not in data:
+        return jsonify({'error': 'Email and password are required'}), 400
+
+    email = data['email'].strip().lower()
+    password = data['password']
+
+    user = User.query.filter_by(email=email).first()
+    if not user or not user.check_password(password):
+        return jsonify({'error': 'Invalid email or password'}), 401
+
+    # generate raw temp token for client and hashed token for DB storage
+    raw_temp = secrets.token_hex(32)
+    hashed_temp = hashlib.sha256(raw_temp.encode()).hexdigest()
+    user.temp_token = hashed_temp
+
+    # generate 6-digit code and expiry
+    code = f"{random.randint(100000, 999999):06d}"
+    user.verification_code = code
+    user.verification_expires = datetime.utcnow() + timedelta(minutes=5)
+
+    try:
+        db.session.add(user)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Database error generating verification'}), 500
+
+    # send code by email (function provided below). Do NOT return code to client.
+    subject = "Your verification code"
+    body = f"Your verification code is: {code}. It expires in 5 minutes."
+    send_ok = send_email(user.email, subject, body)
+
+    return jsonify({
+        "message": "Verification code sent to email",
+        "requires_verification": True,
+        "temp_token": raw_temp,
+        "email_sent": bool(send_ok)
+    }), 200
+
+    '''
     """Login endpoint for existing users."""
     data = request.get_json()
 
@@ -87,7 +154,57 @@ def login():
             }
         }), 200
     else:
-        return jsonify({'error': 'Invalid email or password'}), 401
+        return jsonify({'error': 'Invalid email or password'}), 401 */
+    '''
+@auth_bp.route('/verify', methods=['POST'])
+def verify():
+    """
+    Step 2: verify code. Client POSTs { temp_token: <raw>, code: "123456" }.
+    On success we log the user in (flask-login) and clear temp fields.
+    """
+    data = request.get_json()
+    if not data or 'temp_token' not in data or 'code' not in data:
+        return jsonify({'error': 'temp_token and code are required'}), 400
+
+    raw_temp = data['temp_token']
+    code = str(data['code']).strip()
+
+    hashed_temp = hashlib.sha256(raw_temp.encode()).hexdigest()
+    user = User.query.filter_by(temp_token=hashed_temp).first()
+    if not user:
+        return jsonify({'error': 'Invalid or expired verification token'}), 401
+
+    # check expiry
+    if not user.verification_expires or datetime.utcnow() > user.verification_expires:
+        # clear stale fields
+        user.temp_token = None
+        user.verification_code = None
+        user.verification_expires = None
+        db.session.add(user)
+        db.session.commit()
+        return jsonify({'error': 'Verification code expired'}), 401
+    print("Received temp_token:", raw_temp)
+    print("Hash of token:", hashed_temp)
+    user = User.query.filter_by(temp_token=hashed_temp).first()
+    print("User found:", user)
+
+    # check code
+    if user.verification_code != code:
+        return jsonify({'error': 'Invalid verification code'}), 401
+
+    # success: clear temp fields and login user
+    try:
+        user.temp_token = None
+        user.verification_code = None
+        user.verification_expires = None
+        db.session.add(user)
+        db.session.commit()
+
+        login_user(user)   # creates a server-side session cookie for future /me calls
+        return jsonify({'verified': True, 'message': 'Verification successful'}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to finalize verification'}), 500
 
 
 @auth_bp.route('/logout', methods=['POST'])
@@ -276,3 +393,5 @@ def handle_send_message(data):
     # Broadcast to room
     emit('new_message', message.to_dict(), room=f'course_{course_id}')
 
+'''def send_email(to, code):
+    print(f"[DEBUG] Verification code for {to}: {code}")'''

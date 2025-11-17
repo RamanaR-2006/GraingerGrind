@@ -5,10 +5,14 @@ from flask_login import LoginManager
 from flask_socketio import SocketIO
 import secrets
 
+
 db = SQLAlchemy()
 login_manager = LoginManager()
 socketio = SocketIO()
 
+from flask_mail import Mail
+
+mail = Mail()
 
 def create_app():
     app = Flask(__name__)
@@ -19,7 +23,15 @@ def create_app():
     app.config["SESSION_COOKIE_SECURE"] = False  # Set to True in production with HTTPS
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["SESSION_COOKIE_SAMESITE"] = "None"
+
+
+    app.config["MAIL_SERVER"] = "smtp.gmail.com"
+    app.config["MAIL_PORT"] = 587
+    app.config["MAIL_USE_TLS"] = True
+    app.config["MAIL_USE_SSL"] = False
+    app.config["MAIL_USERNAME"] = "yescs994@gmail.com"        # replace
+    app.config["MAIL_PASSWORD"] = "ofym izmc vrcq mxhf"          # app password if Gmail
+    app.config["MAIL_DEFAULT_SENDER"] = "yescs994@gmail.com"
 
     # OAuth2 configuration (placeholder for UIUC SSO)
     app.config["OAUTH2_PROVIDERS"] = {
@@ -33,6 +45,7 @@ def create_app():
     }
 
     # Initialize extensions
+    mail.init_app(app)
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
