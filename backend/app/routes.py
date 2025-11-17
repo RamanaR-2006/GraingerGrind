@@ -10,7 +10,7 @@ auth_bp = Blueprint('auth', __name__)
 courses_bp = Blueprint('courses', __name__)
 chat_bp = Blueprint('chat', __name__)
 
-
+#Authentication routes
 @auth_bp.route('/register', methods=['POST'])
 def register():
     """Register a new user with @illinois.edu email."""
@@ -125,7 +125,7 @@ def get_all_courses():
         } for course in courses]
     }), 200
 
-
+#Course routes
 @courses_bp.route('/my-courses', methods=['GET'])
 @login_required
 def get_my_courses():
@@ -226,7 +226,7 @@ def get_classmates(course_id):
         'classmates': classmates
     }), 200
 
-
+#Chat routes
 @chat_bp.route('/messages/<int:course_id>', methods=['GET'])
 @login_required
 def get_messages(course_id):
