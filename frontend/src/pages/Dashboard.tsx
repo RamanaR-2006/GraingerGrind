@@ -101,12 +101,20 @@ function Dashboard() {
             <h1 className="text-3xl font-bold mb-2">Welcome to GraingerGrind!</h1>
             <p className="text-gray-400">{user?.email}</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 px-6 py-2 rounded-lg transition"
-          >
-            Logout
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => navigate("/preferences")}
+              className="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition"
+            >
+              Preferences
+            </button>
+            <button
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700 px-6 py-2 rounded-lg transition"
+            >
+              Logout
+            </button>
+          </div>
         </div>
 
         <div className="bg-gray-800 p-6 rounded-lg mb-6">
@@ -133,16 +141,22 @@ function Dashboard() {
                   </div>
                   <div className="flex gap-2">
                     <button
+                      onClick={() => navigate(`/study-groups/${course.id}`)}
+                      className="bg-purple-600 hover:bg-purple-700 px-3 py-2 rounded-lg transition text-sm"
+                    >
+                      Study Groups
+                    </button>
+                    <button
                       onClick={() => navigate(`/chat/${course.id}`)}
-                      className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition text-sm"
+                      className="bg-green-600 hover:bg-green-700 px-3 py-2 rounded-lg transition text-sm"
                     >
                       Chat
                     </button>
                     <button
                       onClick={() => viewClassmates(course.id)}
-                      className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm"
+                      className="bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg transition text-sm"
                     >
-                      View Classmates
+                      Classmates
                     </button>
                   </div>
                 </div>
@@ -162,16 +176,24 @@ function Dashboard() {
         </div>
 
         <div className="bg-gray-800 p-6 rounded-lg">
-          <h2 className="text-2xl font-semibold mb-4">Quick Stats</h2>
+          <h2 className="text-2xl font-semibold mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-gray-700 p-4 rounded-lg text-center">
-              <p className="text-3xl font-bold text-indigo-400">{user?.courses?.length || 0}</p>
-              <p className="text-sm text-gray-400">Enrolled Courses</p>
-            </div>
-            <div className="bg-gray-700 p-4 rounded-lg text-center">
-              <p className="text-3xl font-bold text-green-400">0</p>
-              <p className="text-sm text-gray-400">Study Groups (Coming Soon)</p>
-            </div>
+            <button
+              onClick={() => navigate("/preferences")}
+              className="bg-indigo-700 hover:bg-indigo-600 p-6 rounded-lg transition text-center"
+            >
+              <p className="text-3xl mb-2">⚙️</p>
+              <p className="text-lg font-semibold">Set Preferences</p>
+              <p className="text-sm text-gray-400">Study style & availability</p>
+            </button>
+            <button
+              onClick={() => navigate("/courses")}
+              className="bg-green-700 hover:bg-green-600 p-6 rounded-lg transition text-center"
+            >
+              <p className="text-3xl mb-2">📚</p>
+              <p className="text-lg font-semibold">Browse Courses</p>
+              <p className="text-sm text-gray-400">Find your classes</p>
+            </button>
           </div>
         </div>
       </div>
