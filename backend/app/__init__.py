@@ -49,7 +49,6 @@ def create_app():
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
-    socketio.init_app(app, cors_allowed_origins="http://localhost:3000")
 
     from flask import jsonify
 
@@ -60,7 +59,13 @@ def create_app():
         return jsonify({'error': 'Unauthorized', 'message': 'Authentication required'}), 401
 
     # Enable CORS for frontend communication
-    CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
+    CORS(app, 
+         resources={r"/api/*": {"origins": "http://localhost:3000"}},
+         supports_credentials=True,
+         allow_headers=["Content-Type", "Authorization"],
+         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+    
+    socketio.init_app(app, cors_allowed_origins="http://localhost:3000", cors_credentials=True)
 
     # User loader for flask-login
     @login_manager.user_loader
