@@ -74,10 +74,13 @@ def create_app():
         db.create_all()
 
         # Register blueprints
-        from app.routes import auth_bp, courses_bp, chat_bp
+        from app.routes import auth_bp, courses_bp, chat_bp, preferences_bp, groups_bp, schedule_bp
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
         app.register_blueprint(courses_bp, url_prefix='/api/courses')
         app.register_blueprint(chat_bp, url_prefix='/api/chat')
+        app.register_blueprint(preferences_bp, url_prefix='/api/preferences')
+        app.register_blueprint(groups_bp, url_prefix='/api/groups')
+        app.register_blueprint(schedule_bp, url_prefix='/api/schedule')
 
     @app.route("/health")
     def health():

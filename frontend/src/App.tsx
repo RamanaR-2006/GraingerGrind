@@ -5,6 +5,9 @@ import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import CourseSelection from "./pages/CourseSelection";
 import Chat from "./pages/Chat";
+import Preferences from "./pages/Preferences";
+import StudyGroups from "./pages/StudyGroups";
+import GroupPage from "./pages/GroupPage";
 import "./App.css";
 import Verification from "./pages/Verification";
 
@@ -23,6 +26,9 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/courses" element={<CourseSelection />} />
         <Route path="/chat/:courseId" element={<Chat />} />
+        <Route path="/preferences" element={<Preferences />} />
+        <Route path="/study-groups/:courseId" element={<StudyGroups />} />
+        <Route path="/group/:groupId" element={<GroupPage />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>
     </Router>
