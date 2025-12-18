@@ -6,6 +6,14 @@ interface Member {
   email: string;
 }
 
+interface UserPreferences {
+  study_style: string | null;
+  group_size_pref: string | null;
+  study_time_pref: string | null;
+  availability_json: string | null;
+  user_email: string;
+}
+
 interface Group {
   id: number;
   name: string;
@@ -47,6 +55,8 @@ function GroupPage() {
   const [finalizedSchedules, setFinalizedSchedules] = useState<ScheduleProposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showProposeModal, setShowProposeModal] = useState(false);
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+  const [selectedMemberPreferences, setSelectedMemberPreferences] = useState<UserPreferences | null>(null);
   const [message, setMessage] = useState("");
 
   const [newProposal, setNewProposal] = useState({
@@ -190,6 +200,24 @@ function GroupPage() {
     }
   };
 
+  const handleViewPreferences = async (memberId: number) => {
+    try {
+      const response = await fetch(`${backendUrl}/api/preferences/user/${memberId}`, {
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setSelectedMemberPreferences(data);
+        setShowPreferencesModal(true);
+      } else {
+        setMessage("Unable to load member preferences");
+      }
+    } catch (error) {
+      setMessage("Error loading preferences");
+    }
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleString("en-US", {
@@ -254,7 +282,12 @@ function GroupPage() {
             </h2>
             <div className="space-y-2">
               {group.members.map((member) => (
-                <div key={member.id} className="bg-gray-700 p-3 rounded-lg text-sm">
+                <div
+                  key={member.id}
+                  onClick={() => handleViewPreferences(member.id)}
+                  className="bg-gray-700 p-3 rounded-lg text-sm cursor-pointer hover:bg-gray-600 transition"
+                  title="Click to view preferences"
+                >
                   {member.email}
                 </div>
               ))}
@@ -474,6 +507,69 @@ function GroupPage() {
                     Cancel
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Member Preferences Modal */}
+        {showPreferencesModal && selectedMemberPreferences && (
+          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+            <div className="bg-gray-800 p-8 rounded-lg max-w-md w-full">
+              <h2 className="text-2xl font-bold mb-4">Member Preferences</h2>
+              <div className="mb-4">
+                <p className="text-indigo-400 font-semibold">{selectedMemberPreferences.user_email}</p>
+              </div>
+              <div className="space-y-4">
+                <div className="bg-gray-700 p-4 rounded-lg">
+                  <h3 className="font-semibold mb-2 text-indigo-300">Study Style</h3>
+                  <p className="text-gray-300">
+                    {selectedMemberPreferences.study_style ? (
+                      <span className="capitalize">{selectedMemberPreferences.study_style.replace('_', ' ')}</span>
+                    ) : (
+                      <span className="text-gray-500">Not set</span>
+                    )}
+                  </p>
+                </div>
+                <div className="bg-gray-700 p-4 rounded-lg">
+                  <h3 className="font-semibold mb-2 text-indigo-300">Group Size Preference</h3>
+                  <p className="text-gray-300">
+                    {selectedMemberPreferences.group_size_pref ? (
+                      <span className="capitalize">{selectedMemberPreferences.group_size_pref}</span>
+                    ) : (
+                      <span className="text-gray-500">Not set</span>
+                    )}
+                  </p>
+                </div>
+                <div className="bg-gray-700 p-4 rounded-lg">
+                  <h3 className="font-semibold mb-2 text-indigo-300">Preferred Study Time</h3>
+                  <p className="text-gray-300">
+                    {selectedMemberPreferences.study_time_pref ? (
+                      <span className="capitalize">{selectedMemberPreferences.study_time_pref}</span>
+                    ) : (
+                      <span className="text-gray-500">Not set</span>
+                    )}
+                  </p>
+                </div>
+                {selectedMemberPreferences.availability_json && (
+                  <div className="bg-gray-700 p-4 rounded-lg">
+                    <h3 className="font-semibold mb-2 text-indigo-300">Availability</h3>
+                    <p className="text-gray-300 text-sm">
+                      {selectedMemberPreferences.availability_json}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="mt-6">
+                <button
+                  onClick={() => {
+                    setShowPreferencesModal(false);
+                    setSelectedMemberPreferences(null);
+                  }}
+                  className="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg transition"
+                >
+                  Close
+                </button>
               </div>
             </div>
           </div>

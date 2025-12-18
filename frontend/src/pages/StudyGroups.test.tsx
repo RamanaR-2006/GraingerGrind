@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import StudyGroups from './StudyGroups';
 
 // Mock fetch
@@ -15,11 +15,11 @@ describe('StudyGroups Component', () => {
     (fetch as jest.Mock).mockImplementation(() => new Promise(() => {}));
 
     render(
-      <BrowserRouter>
+      <MemoryRouter>
         <Routes>
           <Route path="/study-groups/:courseId" element={<StudyGroups />} />
         </Routes>
-      </BrowserRouter>
+      </MemoryRouter>
     );
 
     // Note: Might not find text due to route params, but test structure is valid
@@ -55,11 +55,11 @@ describe('StudyGroups Component', () => {
       });
 
     render(
-      <BrowserRouter initialEntries={['/study-groups/1']}>
+      <MemoryRouter initialEntries={['/study-groups/1']}>
         <Routes>
           <Route path="/study-groups/:courseId" element={<StudyGroups />} />
         </Routes>
-      </BrowserRouter>
+      </MemoryRouter>
     );
 
     await waitFor(() => {
