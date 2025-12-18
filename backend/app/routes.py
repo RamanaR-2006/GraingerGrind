@@ -413,6 +413,22 @@ def get_preferences():
     return jsonify({'message': 'No preferences set'}), 404
 
 
+@preferences_bp.route('/user/<int:user_id>', methods=['GET'])
+@login_required
+def get_user_preferences(user_id):
+    """Get preferences for a specific user (for viewing group members' preferences)."""
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+    preference = UserPreference.query.filter_by(user_id=user_id).first()
+    if preference:
+        pref_dict = preference.to_dict()
+        pref_dict['user_email'] = user.email
+        return jsonify(pref_dict), 200
+    return jsonify({'message': 'No preferences set', 'user_email': user.email}), 200
+
+
 @preferences_bp.route('/', methods=['POST', 'PUT'])
 @login_required
 def save_preferences():

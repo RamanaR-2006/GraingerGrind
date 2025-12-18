@@ -23,7 +23,7 @@ function Dashboard() {
   }, []);
 
   const fetchUserData = async () => {
-    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:5000";
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:5001";
     try {
       const response = await fetch(`${backendUrl}/api/auth/me`, {
         credentials: "include",
@@ -45,8 +45,9 @@ function Dashboard() {
   };
 
   const handleLogout = async () => {
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://localhost:5001";
     try {
-      const response = await fetch("http://localhost:5000/api/auth/logout", {
+      const response = await fetch(`${backendUrl}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -60,9 +61,10 @@ function Dashboard() {
   };
 
   const viewClassmates = async (courseId: number) => {
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://localhost:5001";
     try {
       const response = await fetch(
-        `http://localhost:5000/api/courses/classmates/${courseId}`,
+        `${backendUrl}/api/courses/classmates/${courseId}`,
         {
           credentials: "include",
         }
