@@ -44,46 +44,56 @@ GraingerGrind is a web application designed to help UIUC students instantly conn
 
 1. Clone the repository:
 ```bash
-git clone <repository-url> (To be changed after repo becomes public)
+git clone https://github.com/CS222-UIUC/fa25-team057.git
 cd fa25-team057
 ```
 
-2. Create and activate a Python virtual environment:
+2. Navigate to the backend directory:
+```bash
+cd backend
+```
+
+3. Create and activate a Python virtual environment:
 ```bash
 python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-3. Install Python dependencies:
+4. Install Python dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Initialize the database:
+5. Seed the database with sample courses:
 ```bash
-python init_db.py
+python seed_db.py
 ```
 
-5. Run the Flask development server:
+6. Run the Flask development server:
 ```bash
-flask run
+python run.py
 ```
 
-The backend server will start on `http://localhost:5000`.
+The backend server will start on `http://localhost:5001`.
 
 ### Frontend Setup
 
-1. Navigate to the frontend directory:
+1. Navigate to the frontend directory (from the project root):
 ```bash
 cd frontend
 ```
 
-2. Install Node.js dependencies:
+2. Create a `.env` file in the frontend directory:
+```bash
+echo "REACT_APP_BACKEND_URL=http://localhost:5001" > .env
+```
+
+3. Install Node.js dependencies:
 ```bash
 npm install
 ```
 
-3. Start the React development server:
+4. Start the React development server:
 ```bash
 npm start
 ```
@@ -94,6 +104,7 @@ The frontend application will start on `http://localhost:3000`.
 
 **Backend tests:**
 ```bash
+cd backend
 pytest
 ```
 
