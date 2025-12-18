@@ -4,7 +4,7 @@
 
 ## Summary
 
-GraingerGrind is a web application designed to help UIUC students instantly connect with classmates and form study groups. The platform addresses the challenge of finding study partners by auto-organizing group chats and study circles based on shared courses and preferences. Students can log in with their NetID, select enrolled classes, and immediately see who else is taking the same courses. The application features messaging, auto-grouping based on preferences and availability, and the ability to find otger groupmates. (For more information, please see our project proposal [here](https://docs.google.com/document/d/16d2kwm57M58j8DJnZ1e2jQDB2Y4SFva0gTBHRWzZcnk))
+GraingerGrind is a web application designed to help UIUC students instantly connect with classmates and form study groups. The platform addresses the challenge of finding study partners by auto-organizing group chats and study circles based on shared courses and preferences. Students can log in with their NetID, select enrolled classes, and immediately see who else is taking the same courses. The application features messaging, auto-grouping based on preferences and availability, and the ability to find other groupmates. (For more information, please see our project proposal [here](https://docs.google.com/document/d/16d2kwm57M58j8DJnZ1e2jQDB2Y4SFva0gTBHRWzZcnk))
 
 ## Technical Architecture
 
